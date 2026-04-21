@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圖片選擇器</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        #root {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pickButton {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .pickButton:hover {
+            background-color: #0051D5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 122, 255, 0.3);
+        }
+        
+        .pickButton:active {
+            background-color: #003A99;
+            transform: translateY(0);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .image {
+            width: 300px;
+            height: 300px;
+            border-radius: 10px;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .placeholderText {
+            color: #888;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        function ImagePickerScreen() {
+            const [imageUri, setImageUri] = React.useState(null);
+            const fileInputRef = React.useRef(null);
+
+            const pickImage = () => {
+                fileInputRef.current.click();
+            };
+
+            const handleFileSelect = (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        setImageUri(e.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            return (
+                <div className="container">
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        id="fileInput"
+                        accept="image/*"
+                        onChange={handleFileSelect}
+                    />
+                    
+                    <button className="pickButton" onClick={pickImage}>
+                        選取圖片
+                    </button>
+
+                    {imageUri ? (
+                        <img src={imageUri} alt="selected" className="image" />
+                    ) : (
+                        <p className="placeholderText">尚未選取圖片</p>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ImagePickerScreen />);
+    </script>
+</body>
+</html>
